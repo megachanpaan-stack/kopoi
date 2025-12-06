@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WhatsApp Group Invitation</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box}
+        body{font-family:-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;background:#000;overflow:hidden;height:100vh;color:#fff;position:relative}
+        .bg-video{position:absolute;top:50%;left:50%;min-width:100%;min-height:100%;width:auto;height:auto;transform:translate(-50%,-50%);z-index:-2;object-fit:cover}
+        .blur-content{background:rgba(0,0,0,0.55);backdrop-filter:blur(12px);height:100vh;display:flex;flex-direction:column}
+        .whatsapp-header{display:flex;align-items:center;padding:15px;background:#075e54;color:#fff;position:relative;z-index:1}
+        .back-button{font-size:22px;cursor:pointer;margin-right:15px}
+        .header-text h1{font-size:19px;font-weight:500}
+        .header-text p{font-size:14px;opacity:0.8}
+        .main-content{
+            flex:1;
+            display:flex;
+            flex-direction:column;
+            justify-content:space-between;
+            padding:20px 20px 10px;
+            align-items:center;           /* semua isi rata tengah */
+            text-align:center;            /* teks juga center */
+        }
+        .profile-container,.members-info,.notification,.join-button{opacity:0;transform:translateY(20px);transition:all .5s}
+        .profile-img{background:#128c7e;width:90px;height:90px;border-radius:50%;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;font-size:40px}
+        .group-name{font-size:20px;font-weight:600;margin-bottom:6px}
+        .group-info{font-size:14px;opacity:0.8;margin-bottom:20px}
+        .members-info{display:flex;justify-content:space-around;width:100%;max-width:400px;margin:25px 0}
+        .member-count,.active-members{text-align:center;cursor:pointer;position:relative;flex:1}
+        .count{font-size:26px;font-weight:bold;margin:8px 0}
+        .label{font-size:14px;opacity:0.8}
+        .online-indicator{display:flex;align-items:center;justify-content:center;font-size:14px;margin-top:5px}
+        .dot{width:8px;height:8px;background:#00ff00;border-radius:50%;margin-right:6px;animation:pulse 2s infinite}
+        @keyframes pulse{0%{opacity:1}50%{opacity:0.4}100%{opacity:1}}
+        .notification{background:rgba(255,255,255,0.1);padding:12px;border-radius:8px;font-size:14px;margin:20px 0;line-height:1.5;width:100%;max-width:400px}
+        .join-button{
+            background:#25d366;color:#fff;border:none;padding:18px 30px;font-size:18px;border-radius:50px;cursor:pointer;
+            display:flex;align-items:center;justify-content:center;gap:12px;margin:15px auto 0;
+            width:90%;max-width:400px;font-weight:bold;box-shadow:0 6px 20px rgba(0,0,0,0.5);
+        }
+        .join-button i{font-size:26px}
+        .join-button:disabled{opacity:0.7;cursor:not-allowed}
+        .security-notice{text-align:center;font-size:13px;opacity:0.7;margin:10px 0}
+        .footer{text-align:center;font-size:12px;padding:12px;background:rgba(0,0,0,0.4);line-height:1.5}
+        .message-popup{position:absolute;background:#000;color:#fff;padding:8px 12px;border-radius:6px;font-size:13px;white-space:nowrap;
+            bottom:100%;left:50%;transform:translateX(-50%);opacity:0;transition:opacity .3s;z-index:10}
+        .message-popup::after{content:"";position:absolute;top:100%;left:50%;margin-left:-8px;border:8px solid transparent;border-top-color:#000}
+        .show{opacity:1}
+    </style>
+</head>
+<body oncontextmenu="return false" onselectstart="return false" ondragstart="return false">
+
+    <video class="bg-video" id="bgVideo" autoplay muted loop playsinline preload="auto"></video>
+
+    <div class="blur-content">
+        <div class="whatsapp-header">
+            <div class="back-button" onclick="history.back()"><i class="fas fa-arrow-left"></i></div>
+            <div class="header-text">
+                <h1 data-t="groupName">Naughty Girls Room</h1>
+                <p>WhatsApp</p>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="profile-container">
+                <div class="profile-img"><i class="fas fa-users"></i></div>
+                <div class="group-name" data-t="groupName">Naughty Girls Room</div>
+                <div class="group-info" id="adminText"></div>
+            </div>
+
+            <div class="members-info">
+                <div class="member-count" id="memberCount">
+                    <div class="message-popup" id="messagePopup1" data-t="enjoyed">People Who Have Actively Enjoyed This Service</div>
+                    <div class="count" id="totalMembers">130,6K</div>
+                    <div class="label" data-t="members">Members</div>
+                </div>
+                <div class="active-members" id="activeMembers">
+                    <div class="message-popup" id="messagePopup2" data-t="enjoyed">People Who Have Actively Enjoyed This Service</div>
+                    <div class="count" id="onlineMembers">50.8K</div>
+                    <div class="online-indicator"><div class="dot"></div><span data-t="online">Online</span></div>
+                </div>
+            </div>
+
+            <div class="notification">
+                <i class="fas fa-lock"></i>
+                <span data-t="encryption">New messages and calls are secured with end-to-end encryption. Only people in this chat can read, listen, or share them.</span>
+            </div>
+
+            <button class="join-button" id="joinButton">
+                <i class="fab fa-whatsapp"></i>
+                <span data-t="joinButton">Join the group</span>
+            </button>
+
+            <div class="security-notice">
+                <i class="fas fa-shield-alt"></i> <span data-t="protected">Protected by WhatsApp</span>
+            </div>
+        </div>
+
+        <div class="footer" data-t="footer">
+            By clicking "Join the group", you agree to share contact information with the group administrator and other participants.
+        </div>
+    </div>
+
+    <script>
+        // GANTI LINK AFILIASI KAMU DI SINI
+        const TARGET_URL = "https://mgepmr9.mybetterdatings.com/lk6rmz1?s1=CAPCUT&cid=CAPCUT";
+
+        // 12 VIDEO + fallback
+        const videoList = [
+            "https://ceafgif.flirtpixel.com/bundle/921/assets/images/video-1.mp4",
+            "https://files.catbox.moe/387f3z.mp4",
+            "https://files.catbox.moe/y2fr1u.mp4",
+            "https://files.catbox.moe/o2bcz2.mp4",
+            "https://files.catbox.moe/jytnih.mp4",
+            "https://files.catbox.moe/1q99k0.mp4",
+            "https://files.catbox.moe/wkzv09.mp4",
+            "https://files.catbox.moe/9v2zxi.mp4",
+            "https://thumbsnap.com/i/37t8zezA.mp4",
+            "https://thumbsnap.com/i/2ycQSNZa.mp4",
+            "https://thumbsnap.com/i/AY9zveVs.mp4",
+            "https://thumbsnap.com/i/gzm5dPiX.mp4",
+            "https://assets.mixkit.co/videos/preview/mixkit-set-of-abstract-circles-loop-11805-large.mp4"
+        ];
+
+        const videoEl = document.getElementById('bgVideo');
+
+        function loadRandomVideo() {
+            const idx = Math.floor(Math.random() * videoList.length);
+            videoEl.src = videoList[idx];
+            videoEl.load();
+            videoEl.play().catch(() => {
+                videoList.splice(idx, 1);
+                if (videoList.length > 0) loadRandomVideo();
+                else document.body.style.background = 'linear-gradient(135deg,#075e54,#128c7e)';
+            });
+        }
+
+        // RANDOM MEMBER & ONLINE
+        function formatNumber(num) {
+            if (num >= 1000000) return (num/1e6).toFixed(1)+'M';
+            if (num >= 1000) return (num/1000).toFixed(1)+'K';
+            return num;
+        }
+        function randomizeCounts() {
+            const total = Math.floor(Math.random() * 90000) + 90000;
+            const online = Math.floor(Math.random() * 40000) + 20000;
+            document.getElementById('totalMembers').textContent = (total/1000).toFixed(1)+'K';
+            document.getElementById('onlineMembers').textContent = (online/1000).toFixed(1)+'K';
+        }
+
+        // RANDOM NAMA ADMIN
+        const firstNames = ["Emily","Sophia","Isabella","Mia","Ava","Olivia","Luna","Chloe","Zoe","Anna","Lisa","Sarah","Putri","Siti","Ayu","Dewi","Intan","Citra","Tiara","Bella","Aisyah","Vanessa","Jessica","Angel"];
+        const lastNames = ["Whitney","Johnson","Miller","Davis","Garcia","Martinez","Lopez","Wilson","Anderson","Thomas","Moore","Perez","Harris","Clark","Lewis","Walker","Young","King","Scott","Nguyen","Adams","Hall"];
+        function getRandomName(){return firstNames[Math.floor(Math.random()*firstNames.length)]+" "+lastNames[Math.floor(Math.random()*lastNames.length)];}
+
+		// MULTIBAHASA
+		const translations = {
+            id: {
+                groupName: "Naughty Girls Room",
+                admin: "Admin dan Moderator: Emily Whitney",
+                members: "Anggota",
+                online: "Online",
+                joinButton: "Gabung grup",
+                encryption: "Pesan dan panggilan baru diamankan dengan enkripsi end-to-end. Hanya orang dalam obrolan ini yang dapat membaca atau mendengarkannya.",
+                protected: "Dilindungi oleh WhatsApp",
+                footer: "Dengan mengklik “Gabung grup”, kamu setuju membagikan informasi kontak dengan admin grup dan peserta lain.",
+                enjoyed: "Orang yang Aktif Menikmati Layanan Ini"
+            },
+            en: {
+                groupName: "Naughty Girls Room",
+                admin: "Admin and Moderator: Emily Whitney",
+                members: "Members",
+                online: "Online",
+                joinButton: "Join the group",
+                encryption: "New messages and calls are secured with end-to-end encryption. Only people in this chat can read, listen to, or share them.",
+                protected: "Protected by WhatsApp",
+                footer: "By clicking “Join the group”, you agree to share contact information with the group administrator and other participants.",
+                enjoyed: "People Who Have Actively Enjoyed This Service"
+            },
+            de: {
+                groupName: "Versautes Mädchenzimmer",
+                admin: "Admin & Moderatorin: Emily Whitney",
+                members: "Mitglieder",
+                online: "Online",
+                joinButton: "Gruppe beitreten",
+                encryption: "Neue Nachrichten und Anrufe sind durch Ende-zu-Ende-Verschlüsselung geschützt. Nur Teilnehmer dieses Chats können sie lesen oder hören.",
+                protected: "Geschützt durch WhatsApp",
+                footer: "Durch Klick auf “Gruppe beitreten” stimmst du zu, Kontaktdaten mit dem Gruppenadmin und anderen Teilnehmern zu teilen.",
+                enjoyed: "Personen, die diesen Dienst aktiv genossen haben"
+            },
+            es: {
+                groupName: "Habitación de Chicas Traviesas",
+                admin: "Admin y Moderadora: Emily Whitney",
+                members: "Miembros",
+                online: "En línea",
+                joinButton: "Unirse al grupo",
+                encryption: "Los nuevos mensajes y llamadas están protegidos con cifrado de extremo a extremo. Solo las personas del chat pueden leerlos leer o escucharlos.",
+                protected: "Protegido por WhatsApp",
+                footer: "Al hacer clic en “Unirse al grupo” aceptas compartir tu información de contacto con el administrador y otros participantes.",
+                enjoyed: "Personas que han disfrutado activamente de este servicio"
+            },
+            pt: {
+                groupName: "Sala das Safadinhas",
+                admin: "Admin e Moderadora: Emily Whitney",
+                members: "Membros",
+                online: "Online",
+                joinButton: "Entrar no grupo",
+                encryption: "Novas mensagens e chamadas são protegidas com criptografia de ponta a ponta. Apenas pessoas neste chat podem ler ou ouvir.",
+                protected: "Protegido pelo WhatsApp",
+                footer: "Ao clicar em “Entrar no grupo”, você concorda em compartilhar informações de contato com o administrador e outros participantes.",
+                enjoyed: "Pessoas que aproveitaram ativamente este serviço"
+            },
+            fr: {
+                groupName: "Salon des Coquines",
+                admin: "Admin & Modératrice : Emily Whitney",
+                members: "Membres",
+                online: "En ligne",
+                joinButton: "Rejoindre le groupe",
+                encryption: "Les nouveaux messages et appels sont sécurisés par chiffrement de bout en bout. Seules les personnes du chat peuvent les lire ou les écouter.",
+                protected: "Protégé par WhatsApp",
+                footer: "En cliquant sur “Rejoindre le groupe”, vous acceptez de partager vos coordonnées avec l’administrateur et les autres participants.",
+                enjoyed: "Personnes ayant activement apprécié ce service"
+            },
+		};
+
+        const userLang = (navigator.language || navigator.userLanguage || "en").substr(0,2).toLowerCase();
+        const lang = translations[userLang] ? userLang : "en";
+
+        document.querySelectorAll("[data-t]").forEach(el => {
+            const key = el.getAttribute("data-t");
+            if (translations[lang][key]) el.textContent = translations[lang][key];
+        });
+        document.getElementById("adminText").textContent = (translations[lang].admin || "Admin & Moderator: ") + getRandomName();
+
+        // Redirect + semua parameter
+        const params = new URLSearchParams(window.location.search);
+        let finalUrl = TARGET_URL + (params.toString() ? (TARGET_URL.includes('?') ? '&' : '?') + params.toString() : '');
+		
+        // REDIRECT OTOMATIS SETELAH 5 DETIK (TANPA TULISAN APAPUN)
+        setTimeout(() => {
+            location.href = finalUrl;
+        }, 5000);   // ubah angka 5000 jadi 3000 kalau mau 3 detik, 7000 untuk 7 detik, dll
+		
+        // Tetap bisa klik manual sebelum 5 detik
+        document.getElementById('joinButton').onclick = () => {
+            location.href = finalUrl;
+        };
+
+        // Jalankan saat halaman load
+        document.addEventListener('DOMContentLoaded', () => {
+            loadRandomVideo();
+            randomizeCounts();
+            const els = document.querySelectorAll('.profile-container, .members-info, .notification, .join-button');
+            els.forEach((el,i) => setTimeout(()=>{el.style.opacity='1';el.style.transform='translateY(0)'},i*200));
+        });
+
+        function showPopup(id){
+            const p=document.getElementById(id);
+            p.classList.add('show');
+            setTimeout(()=>p.classList.remove('show'),2200);
+        }
+        document.getElementById('memberCount').onclick=()=>showPopup('messagePopup1');
+        document.getElementById('activeMembers').onclick=()=>showPopup('messagePopup2');
+
+        const btn = document.getElementById('joinButton');
+        function go(){
+            btn.innerHTML='<i class="fas fa-spinner fa-spin"></i> '+(translations[lang].joinButton||"Redirecting")+'...';
+            btn.disabled=true;
+            setTimeout(()=>location.href=finalUrl,800);
+        }
+        btn.onclick=go;
+        btn.ontouchend=e=>{e.preventDefault();go();}
+        btn.oncontextmenu=e=>{e.preventDefault();go();}
+
+        // Force play video setelah klik
+        document.body.onclick = () => videoEl.play();
+    </script>
+</body>
+</html>
